@@ -1,6 +1,6 @@
 package com.mello.nathalia.zerosum.ledger.domain.money;
 
-import com.mello.nathalia.zerosum.ledger.domain.enuns.Moeda;
+import com.mello.nathalia.zerosum.ledger.domain.money.enums.Moeda;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
