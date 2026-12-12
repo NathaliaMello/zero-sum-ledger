@@ -1,6 +1,7 @@
 package com.mello.nathalia.zerosum.ledger.domain.money;
 
-import com.mello.nathalia.zerosum.ledger.domain.money.enums.Moeda;
+import com.mello.nathalia.zerosum.ledger.domain.money.enums.CurrencyCode;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -8,127 +9,127 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
-public record Money(BigDecimal valor, Moeda moeda) {
+public record Money(BigDecimal amount, CurrencyCode currencyCode) {
 
     public Money {
-        Objects.requireNonNull(valor, "Valor é obrigatório");
-        Objects.requireNonNull(moeda, "Moeda é obrigatória");
+        Objects.requireNonNull(amount, "Amount is required");
+        Objects.requireNonNull(currencyCode, "Currency is required");
         try {
-            valor = valor.setScale(2);
+            amount = amount.setScale(2);
         } catch (ArithmeticException e) {
             throw new IllegalArgumentException(
-                    "Valor com mais de 2 casas decimais: " + valor, e);
+                    "Amount has more than 2 decimal places: " + amount, e);
         }
     }
 
-    public static Money of(String valor, Moeda moeda) {
-        Objects.requireNonNull(valor, "Valor é obrigatório");
-        return new Money(new BigDecimal(valor), moeda);
+    public static Money of(String amount, CurrencyCode currencyCode) {
+        Objects.requireNonNull(amount, "Amount is required");
+        return new Money(new BigDecimal(amount), currencyCode);
     }
 
-    public Money somar(Money outro) {
-        exigirMesmaMoeda(outro);
-        return new Money(valor.add(outro.valor), moeda);
+    public Money add(Money other) {
+        requireSameCurrency(other);
+        return new Money(amount.add(other.amount), currencyCode);
     }
 
-    public Money subtrair(Money outro) {
-        exigirMesmaMoeda(outro);
-        return new Money(valor.subtract(outro.valor), moeda);
+    public Money subtract(Money other) {
+        requireSameCurrency(other);
+        return new Money(amount.subtract(other.amount), currencyCode);
     }
 
-    public List<Money> alocar(int partes) {
-        if (partes <= 0) {
-            throw new IllegalArgumentException("Número de partes deve ser maior que zero");
+    public List<Money> split(int parts) {
+        if (parts <= 0) {
+            throw new IllegalArgumentException("Number of parts must be greater than zero");
         }
 
-        int[] pesos = new int[partes];
-        Arrays.fill(pesos, 1);
-        return ratear(pesos);
+        int[] ratios = new int[parts];
+        Arrays.fill(ratios, 1);
+        return prorate(ratios);
     }
 
-    public List<Money> ratear(int... pesos) {
+    public List<Money> prorate(int... ratios) {
 
-        validarPesos(pesos);
+        validateRatios(ratios);
 
-        long centavos = valor.unscaledValue().longValueExact();
-        long sinal = Long.signum(centavos);
-        long absoluto = Math.abs(centavos);
-        long somaPesos = Arrays.stream(pesos).asLongStream().sum();
+        long cents = amount.unscaledValue().longValueExact();
+        long sign = Long.signum(cents);
+        long absolute = Math.abs(cents);
+        long sumRatios = Arrays.stream(ratios).asLongStream().sum();
 
-        long[] fatias = new long[pesos.length];
-        long distribuido = 0;
+        long[] slices = new long[ratios.length];
+        long distributed = 0;
 
-        for (int i = 0; i < pesos.length; i++) {
-            fatias[i] = absoluto * pesos[i] / somaPesos;
-            distribuido += fatias[i];
+        for (int i = 0; i < ratios.length; i++) {
+            slices[i] = absolute * ratios[i] / sumRatios;
+            distributed += slices[i];
         }
 
-        long sobra = absoluto - distribuido;
-        for (int i = 0; i < pesos.length && sobra > 0; i++) {
-            if (pesos[i] > 0) {
-                fatias[i]++;
-                sobra--;
+        long remainder = absolute - distributed;
+        for (int i = 0; i < ratios.length && remainder > 0; i++) {
+            if (ratios[i] > 0) {
+                slices[i]++;
+                remainder--;
             }
         }
 
-        List<Money> resultado = new ArrayList<>();
-        for (long fatia: fatias) {
-            resultado.add(new Money(BigDecimal.valueOf(sinal * fatia, 2), moeda));
+        List<Money> result = new ArrayList<>();
+        for (long slice : slices) {
+            result.add(new Money(BigDecimal.valueOf(sign * slice, 2), currencyCode));
         }
 
-        return List.copyOf(resultado);
+        return List.copyOf(result);
     }
 
-    public Money aplicarPercentual(BigDecimal percentual, RoundingMode modo) {
-        Objects.requireNonNull(percentual, "Percentual é obrigatório");
-        Objects.requireNonNull(modo, "Regra de arredondamento é obrigatória");
+    public Money applyPercentage(BigDecimal percentage, RoundingMode roundingMode) {
+        Objects.requireNonNull(percentage, "Percentage is required");
+        Objects.requireNonNull(roundingMode, "Rounding mode is required");
 
-        BigDecimal bruto = valor.multiply(percentual).movePointLeft(2);
-        return new Money(bruto.setScale(2, modo), moeda);
+        BigDecimal gross = amount.multiply(percentage).movePointLeft(2);
+        return new Money(gross.setScale(2, roundingMode), currencyCode);
     }
 
-    public boolean isMaiorQue(Money outro) {
-        exigirMesmaMoeda(outro);
-        return valor.compareTo(outro.valor) > 0;
+    public boolean isGreaterThan(Money other) {
+        requireSameCurrency(other);
+        return amount.compareTo(other.amount) > 0;
     }
 
-    public boolean isMenorQue(Money outro) {
-        exigirMesmaMoeda(outro);
-        return valor.compareTo(outro.valor) < 0;
+    public boolean isLessThan(Money other) {
+        requireSameCurrency(other);
+        return amount.compareTo(other.amount) < 0;
     }
 
-    public boolean isPositivo() {
-        return valor.compareTo(BigDecimal.ZERO) > 0;
+    public boolean isPositive() {
+        return amount.compareTo(BigDecimal.ZERO) > 0;
     }
 
-    public boolean isNegativo() {
-        return valor.compareTo(BigDecimal.ZERO) < 0;
+    public boolean isNegative() {
+        return amount.compareTo(BigDecimal.ZERO) < 0;
     }
 
     public boolean isZero() {
-        return valor.compareTo(BigDecimal.ZERO) == 0;
+        return amount.compareTo(BigDecimal.ZERO) == 0;
     }
 
-    private void exigirMesmaMoeda(Money outro) {
-        Objects.requireNonNull(outro, "Outro valor é obrigatório");
-        if (moeda != outro.moeda) {
-            throw new IllegalArgumentException("Moedas diferentes: " + moeda + " e " + outro.moeda);
+    private void requireSameCurrency(Money other) {
+        Objects.requireNonNull(other, "Other money is required");
+        if (currencyCode != other.currencyCode) {
+            throw new IllegalArgumentException("Currency mismatch: " + currencyCode + " and " + other.currencyCode);
         }
     }
 
-    private void validarPesos(int... pesos) {
-        Objects.requireNonNull(pesos, "Pesos não podem ser nulos");
+    private void validateRatios(int... ratios) {
+        Objects.requireNonNull(ratios, "Ratios are required");
 
-        if(pesos.length == 0) {
-            throw new IllegalArgumentException("Pesos não podem ser vazios");
+        if(ratios.length == 0) {
+            throw new IllegalArgumentException("Ratios must not be empty");
         }
 
-        if(Arrays.stream(pesos).anyMatch(peso -> peso < 0)) {
-            throw new IllegalArgumentException("Peso não pode ser negativo");
+        if(Arrays.stream(ratios).anyMatch(peso -> peso < 0)) {
+            throw new IllegalArgumentException("Ratio must not be negative");
         }
 
-        if (Arrays.stream(pesos).asLongStream().sum() == 0) {
-            throw new IllegalArgumentException("Soma dos pesos deve ser maior que zero");
+        if (Arrays.stream(ratios).asLongStream().sum() == 0) {
+            throw new IllegalArgumentException("Sum of ratios must be greater than zero");
         }
     }
 }

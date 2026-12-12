@@ -1,33 +1,33 @@
 # ledger-domain
 
-O núcleo do ledger, em Java puro: sem Spring, sem banco e sem framework de mensageria. Aqui ficam as regras que garantem que nenhum centavo é perdido ou inventado.
+The core of the ledger, in pure Java: no framework, no database, and no messaging. Here lie the rules ensuring no cent is lost or created out of thin air.
 
-## Responsabilidades
+## Responsibilities
 
-- **Money**: valor monetário exato (nada de `double`), com moeda e regras de arredondamento explícitas.
-- **Conta**: identidade, tipo (ativo, passivo etc.) e saldo derivado dos lançamentos.
-- **Transação**: conjunto de lançamentos que só pode ser criado se estiver balanceado (soma dos débitos = soma dos créditos).
-- **Lançamento**: débito ou crédito de um valor em uma conta, imutável depois de criado.
-- **Eventos de domínio** (Fase 3): fatos imutáveis que servem de base para o event sourcing.
+- **Money**: exact monetary value (no `double`), with currencyCode and explicit rounding rules.
+- **Account (Conta)**: identity, type (asset, liability, etc.), and balance derived from entries.
+- **Transaction (Transação)**: set of entries that can only be created if balanced (sum of debits = sum of credits).
+- **Entry (Lançamento)**: debit or credit of an amount to an account, immutable once created.
+- **Domain Events** (Phase 3): immutable facts serving as the foundation for event sourcing.
 
-## Fases
+## Phases
 
-| Fase | Papel deste módulo |
-|------|--------------------|
-| 0 · Modelagem do domínio | Entrega principal |
-| 3 · Event sourcing + CQRS | Define os eventos e a reconstrução do agregado a partir deles |
-| 6 · Reconciliação e caos | Invariantes verificados com property-based testing (jqwik) |
+| Phase | Role of this module |
+|-------|---------------------|
+| 0 · Domain modeling | Main deliverable |
+| 3 · Event sourcing + CQRS | Defines events and aggregate reconstruction from them |
+| 6 · Reconciliation and chaos | Invariants verified with property-based testing (jqwik) |
 
-## Critério de pronto (Fase 0)
+## Definition of Done (Phase 0)
 
-> Transação desbalanceada não pode existir, domínio testado sem banco.
+> Unbalanced transactions cannot exist; domain tested without database.
 
-- É impossível instanciar uma `Transação` desbalanceada: o construtor ou a factory rejeita.
-- Os testes rodam só com JUnit e AssertJ, sem nenhuma infraestrutura.
-- Testes de arquitetura (ArchUnit) garantem que o módulo não depende de frameworks nem de infraestrutura.
+- It is impossible to instantiate an unbalanced `Transaction`: constructor or factory rejects it.
+- Tests run solely with JUnit and AssertJ, without any infrastructure.
+- Architecture tests (ArchUnit) guarantee that the module does not depend on frameworks or infrastructure.
 
-## Como testar
+## How to test
 
 ```bash
-mvn -pl ledger-domain test   # a partir de ledger/
+mvn -pl ledger-domain test   # from ledger/
 ```

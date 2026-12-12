@@ -1,6 +1,6 @@
 package com.mello.nathalia.zerosum.ledger.domain.money;
 
-import com.mello.nathalia.zerosum.ledger.domain.money.enums.Moeda;
+import com.mello.nathalia.zerosum.ledger.domain.money.enums.CurrencyCode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -18,7 +18,7 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 class MoneyTest {
 
-    static Stream<Arguments> cenariosDeRateio() {
+    static Stream<Arguments> prorateScenarios() {
         return Stream.of(
                 arguments("100.00", new int[] {3, 1, 1},   List.of("60.00", "20.00", "20.00")),
                 arguments("100.00", new int[] {50, 25, 25}, List.of("50.00", "25.00", "25.00")),
@@ -32,324 +32,318 @@ class MoneyTest {
     }
 
     @Test
-    void novoDinheiroSempreTeraDuasCasasDecimais() {
-        var money = Money.of("10", Moeda.BRL);
-        assertThat(money.valor()).isEqualTo(new BigDecimal("10.00"));
+    void newMoneyAlwaysHasTwoDecimalPlaces() {
+        var money = Money.of("10", CurrencyCode.BRL);
+        assertThat(money.amount()).isEqualTo(new BigDecimal("10.00"));
     }
 
     @Test
-    void rejeitaValorComMaisDeDuasCasasDecimais() {
-        assertThatThrownBy(() -> Money.of("10.005", Moeda.BRL))
+    void rejectsAmountWithMoreThanTwoDecimalPlaces() {
+        assertThatThrownBy(() -> Money.of("10.005", CurrencyCode.BRL))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Valor com mais de 2 casas decimais: 10.005");
-
+                .hasMessage("Amount has more than 2 decimal places: 10.005");
     }
 
     @Test
-    void dinheiroSemDefinirValorEhRejeitado() {
-        assertThatThrownBy(() -> Money.of(null, Moeda.BRL))
+    void moneyWithoutAmountIsRejected() {
+        assertThatThrownBy(() -> Money.of(null, CurrencyCode.BRL))
                 .isInstanceOf(NullPointerException.class)
-                .hasMessage("Valor é obrigatório");
+                .hasMessage("Amount is required");
     }
 
     @Test
-    void dinheiroSemDefinirMoedaEhRejeitado() {
+    void moneyWithoutCurrencyIsRejected() {
         assertThatThrownBy(() -> Money.of("10", null))
                 .isInstanceOf(NullPointerException.class)
-                .hasMessage("Moeda é obrigatória");
+                .hasMessage("Currency is required");
     }
 
     @Test
-    void valorNegativoEhAceitoComDuasCasas() {
-        var money = Money.of("-50", Moeda.BRL);
-        assertThat(money.valor()).isEqualTo(new BigDecimal("-50.00"));
+    void negativeAmountIsAcceptedWithTwoDecimalPlaces() {
+        var money = Money.of("-50", CurrencyCode.BRL);
+        assertThat(money.amount()).isEqualTo(new BigDecimal("-50.00"));
     }
 
     @Test
-    void valoresComEscalasDiferentesSaoIguais() {
-        var money10_0 = Money.of("10.0", Moeda.BRL);
-        var money10_00 = Money.of("10.00", Moeda.BRL);
+    void amountsWithDifferentScalesAreEqual() {
+        var money10_0 = Money.of("10.0", CurrencyCode.BRL);
+        var money10_00 = Money.of("10.00", CurrencyCode.BRL);
         assertThat(money10_0).isEqualTo(money10_00);
         assertThat(money10_0).hasSameHashCodeAs(money10_00);
     }
 
     @Test
-    void dinheiroComMoedasDiferentesSaoDiferentes() {
-        var moneyBrl = Money.of("10", Moeda.BRL);
-        var moneyUsd = Money.of("10", Moeda.USD);
+    void moneyWithDifferentCurrenciesAreNotEqual() {
+        var moneyBrl = Money.of("10", CurrencyCode.BRL);
+        var moneyUsd = Money.of("10", CurrencyCode.USD);
         assertThat(moneyBrl).isNotEqualTo(moneyUsd);
     }
 
     @Test
-    void somarDinheiroComMesmaMoeda() {
-        var money10 = Money.of("10", Moeda.BRL);
-        var money5_50 = Money.of("5.50", Moeda.BRL);
-        var resultado = money10.somar(money5_50);
-        assertThat(resultado.valor()).isEqualTo(new BigDecimal("15.50"));
-        assertThat(resultado.moeda()).isEqualTo(Moeda.BRL);
+    void addMoneyWithSameCurrency() {
+        var money10 = Money.of("10", CurrencyCode.BRL);
+        var money5_50 = Money.of("5.50", CurrencyCode.BRL);
+        var result = money10.add(money5_50);
+        assertThat(result.amount()).isEqualTo(new BigDecimal("15.50"));
+        assertThat(result.currencyCode()).isEqualTo(CurrencyCode.BRL);
     }
 
     @Test
-    void subtrairDinheiroComMesmaMoeda() {
-        var money10_0 = Money.of("10.0", Moeda.BRL);
-        var money15_00 = Money.of("15.00", Moeda.BRL);
-        var resultado = money10_0.subtrair(money15_00);
-        assertThat(resultado.valor()).isEqualTo(new BigDecimal("-5.00"));
-        assertThat(resultado.moeda()).isEqualTo(Moeda.BRL);
+    void subtractMoneyWithSameCurrency() {
+        var money10_0 = Money.of("10.0", CurrencyCode.BRL);
+        var money15_00 = Money.of("15.00", CurrencyCode.BRL);
+        var result = money10_0.subtract(money15_00);
+        assertThat(result.amount()).isEqualTo(new BigDecimal("-5.00"));
+        assertThat(result.currencyCode()).isEqualTo(CurrencyCode.BRL);
     }
 
     @Test
-    void compararDinheiroDiferenteDaMesmaMoedaRertornaVerdadeiro() {
-        var money10_00 = Money.of("10.00", Moeda.BRL);
-        var money5_00 = Money.of("5.00", Moeda.BRL);
+    void compareDifferentMoneyWithSameCurrencyReturnsTrue() {
+        var money10_00 = Money.of("10.00", CurrencyCode.BRL);
+        var money5_00 = Money.of("5.00", CurrencyCode.BRL);
 
-        assertThat(money10_00.isMaiorQue(money5_00)).isTrue();
-        assertThat(money5_00.isMenorQue(money10_00)).isTrue();
+        assertThat(money10_00.isGreaterThan(money5_00)).isTrue();
+        assertThat(money5_00.isLessThan(money10_00)).isTrue();
     }
 
     @Test
-    void compararDinheiroDiferenteDaMesmaMoedaRertornaFalso() {
-        var money10_00 = Money.of("10.00", Moeda.BRL);
-        var money5_00 = Money.of("5.00", Moeda.BRL);
+    void compareDifferentMoneyWithSameCurrencyReturnsFalse() {
+        var money10_00 = Money.of("10.00", CurrencyCode.BRL);
+        var money5_00 = Money.of("5.00", CurrencyCode.BRL);
 
-        assertThat(money5_00.isMaiorQue(money10_00)).isFalse();
-        assertThat(money10_00.isMenorQue(money5_00)).isFalse();
+        assertThat(money5_00.isGreaterThan(money10_00)).isFalse();
+        assertThat(money10_00.isLessThan(money5_00)).isFalse();
     }
 
     @Test
-    void compararDinheiroIgualDaMesmaMoeda() {
-        var money10_00 = Money.of("10.00", Moeda.BRL);
-        var money10_00_2 = Money.of("10.00", Moeda.BRL);
-        assertThat(money10_00.isMaiorQue(money10_00_2)).isFalse();
-        assertThat(money10_00.isMenorQue(money10_00_2)).isFalse();
+    void compareEqualMoneyWithSameCurrency() {
+        var money10_00 = Money.of("10.00", CurrencyCode.BRL);
+        var money10_00_2 = Money.of("10.00", CurrencyCode.BRL);
+        assertThat(money10_00.isGreaterThan(money10_00_2)).isFalse();
+        assertThat(money10_00.isLessThan(money10_00_2)).isFalse();
     }
 
     @Test
-    void varificarValorPositivo() {
-        var moneyPositivo = Money.of("10.00", Moeda.BRL);
-        assertThat(moneyPositivo.isPositivo()).isTrue();
-        var moneyNegativo = Money.of("-10.00", Moeda.BRL);
-        assertThat(moneyNegativo.isPositivo()).isFalse();
+    void verifyPositiveAmount() {
+        var positiveMoney = Money.of("10.00", CurrencyCode.BRL);
+        assertThat(positiveMoney.isPositive()).isTrue();
+        var negativeMoney = Money.of("-10.00", CurrencyCode.BRL);
+        assertThat(negativeMoney.isPositive()).isFalse();
     }
 
     @Test
-    void verificarValorNegativo() {
-        var moneyNegativo = Money.of("-10.00", Moeda.BRL);
-        assertThat(moneyNegativo.isNegativo()).isTrue();
-        var moneyPositivo = Money.of("10.00", Moeda.BRL);
-        assertThat(moneyPositivo.isNegativo()).isFalse();
+    void verifyNegativeAmount() {
+        var negativeMoney = Money.of("-10.00", CurrencyCode.BRL);
+        assertThat(negativeMoney.isNegative()).isTrue();
+        var positiveMoney = Money.of("10.00", CurrencyCode.BRL);
+        assertThat(positiveMoney.isNegative()).isFalse();
     }
 
     @Test
-    void verificarValorZerado() {
-        var moneyZero = Money.of("0.00", Moeda.BRL);
-        assertThat(moneyZero.isZero()).isTrue();
-        assertThat(moneyZero.isPositivo()).isFalse();
-        assertThat(moneyZero.isNegativo()).isFalse();
+    void verifyZeroAmount() {
+        var zeroMoney = Money.of("0.00", CurrencyCode.BRL);
+        assertThat(zeroMoney.isZero()).isTrue();
+        assertThat(zeroMoney.isPositive()).isFalse();
+        assertThat(zeroMoney.isNegative()).isFalse();
     }
 
     @Test
-    void rejeitarOperacaoDinheiroOutroDinheiroNulo() {
-        var money10 = Money.of("10", Moeda.BRL);
-        assertThatThrownBy(() -> money10.somar(null))
+    void rejectOperationWhenOtherMoneyIsNull() {
+        var money10 = Money.of("10", CurrencyCode.BRL);
+        assertThatThrownBy(() -> money10.add(null))
                 .isInstanceOf(NullPointerException.class)
-                .hasMessage("Outro valor é obrigatório");
+                .hasMessage("Other money is required");
 
-        assertThatThrownBy(() -> money10.subtrair(null))
+        assertThatThrownBy(() -> money10.subtract(null))
                 .isInstanceOf(NullPointerException.class)
-                .hasMessage("Outro valor é obrigatório");
+                .hasMessage("Other money is required");
     }
 
     @Test
-    void
-    rejeitarOperacaoComMoedasDiferentes() {
-        var moneyBRL = Money.of("10.00", Moeda.BRL);
-        var moneyUSD = Money.of("10.00", Moeda.USD);
+    void rejectOperationWithDifferentCurrencies() {
+        var moneyBRL = Money.of("10.00", CurrencyCode.BRL);
+        var moneyUSD = Money.of("10.00", CurrencyCode.USD);
 
-        assertThatThrownBy(() -> moneyBRL.somar(moneyUSD))
+        assertThatThrownBy(() -> moneyBRL.add(moneyUSD))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Moedas diferentes:");
+                .hasMessageContaining("Currency mismatch:");
 
-        assertThatThrownBy(() -> moneyBRL.subtrair(moneyUSD))
+        assertThatThrownBy(() -> moneyBRL.subtract(moneyUSD))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Moedas diferentes:");
-
+                .hasMessageContaining("Currency mismatch:");
     }
 
     @Test
-    void rejeitarComparacaoComMoedasDiferentes() {
-        var moneyBRL = Money.of("10.00", Moeda.BRL);
-        var moneyUSD = Money.of("10.00", Moeda.USD);
+    void rejectComparisonWithDifferentCurrencies() {
+        var moneyBRL = Money.of("10.00", CurrencyCode.BRL);
+        var moneyUSD = Money.of("10.00", CurrencyCode.USD);
 
-        assertThatThrownBy(() -> moneyBRL.isMaiorQue(moneyUSD))
+        assertThatThrownBy(() -> moneyBRL.isGreaterThan(moneyUSD))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Moedas diferentes:");
+                .hasMessageContaining("Currency mismatch:");
 
-        assertThatThrownBy(() -> moneyBRL.isMenorQue(moneyUSD))
+        assertThatThrownBy(() -> moneyBRL.isLessThan(moneyUSD))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Moedas diferentes:");
+                .hasMessageContaining("Currency mismatch:");
     }
 
     @Test
-    void realizarOperacaoComDinheiroSempreGeraNovoDinheiro() {
-        var money1 = Money.of("10.00", Moeda.BRL);
-        var money2 = Money.of("10.00", Moeda.BRL);
-        var money3 = money1.somar(money2);
+    void operatingOnMoneyAlwaysReturnsNewInstance() {
+        var money1 = Money.of("10.00", CurrencyCode.BRL);
+        var money2 = Money.of("10.00", CurrencyCode.BRL);
+        var money3 = money1.add(money2);
 
         assertThat(money3).isNotSameAs(money1);
         assertThat(money3).isNotSameAs(money2);
         assertThat(money3).isNotEqualTo(money1);
         assertThat(money3).isNotEqualTo(money2);
-        assertThat(money1.valor()).isEqualTo(new BigDecimal("10.00"));
-        assertThat(money2.valor()).isEqualTo(new BigDecimal("10.00"));
+        assertThat(money1.amount()).isEqualTo(new BigDecimal("10.00"));
+        assertThat(money2.amount()).isEqualTo(new BigDecimal("10.00"));
     }
 
     @Test
-    void alocar100PositivoCorretamentePara3Partes() {
-        var money = Money.of("100.00", Moeda.BRL);
-        var partes = money.alocar(3);
+    void splitPositive100CorrectlyInto3Parts() {
+        var money = Money.of("100.00", CurrencyCode.BRL);
+        var parts = money.split(3);
 
-        assertThat(partes).containsExactly(
-                Money.of("33.34", Moeda.BRL),
-                Money.of("33.33", Moeda.BRL),
-                Money.of("33.33", Moeda.BRL)
-        );
-
-    }
-
-    @Test
-    void alocar100NegativoCorretamentePara3Partes() {
-        var money = Money.of("-100.00", Moeda.BRL);
-        var partes = money.alocar(3);
-
-        assertThat(partes).containsExactly(
-                Money.of("-33.34", Moeda.BRL),
-                Money.of("-33.33", Moeda.BRL),
-                Money.of("-33.33", Moeda.BRL)
-        );
-
-    }
-
-    @Test
-    void alocar0CorretamentePara3Partes() {
-        var money = Money.of("0", Moeda.BRL);
-        var partes = money.alocar(3);
-
-        assertThat(partes).containsExactly(
-                Money.of("0.00", Moeda.BRL),
-                Money.of("0.00", Moeda.BRL),
-                Money.of("0.00", Moeda.BRL)
+        assertThat(parts).containsExactly(
+                Money.of("33.34", CurrencyCode.BRL),
+                Money.of("33.33", CurrencyCode.BRL),
+                Money.of("33.33", CurrencyCode.BRL)
         );
     }
 
     @Test
-    void alocar100CorretamentePara4Partes() {
-        var money = Money.of("100.00", Moeda.BRL);
-        var partes = money.alocar(4);
+    void splitNegative100CorrectlyInto3Parts() {
+        var money = Money.of("-100.00", CurrencyCode.BRL);
+        var parts = money.split(3);
 
-        assertThat(partes.size()).isEqualTo(4);
-        assertThat(partes.get(0).valor()).isEqualTo(new BigDecimal("25.00"));
-        assertThat(partes.get(1).valor()).isEqualTo(new BigDecimal("25.00"));
-        assertThat(partes.get(2).valor()).isEqualTo(new BigDecimal("25.00"));
-        assertThat(partes.get(3).valor()).isEqualTo(new BigDecimal("25.00"));
+        assertThat(parts).containsExactly(
+                Money.of("-33.34", CurrencyCode.BRL),
+                Money.of("-33.33", CurrencyCode.BRL),
+                Money.of("-33.33", CurrencyCode.BRL)
+        );
     }
 
     @Test
-    void alocar1CentavoCorretamentePara3Partes() {
-        var money = Money.of("0.01", Moeda.BRL);
-        var partes = money.alocar(3);
+    void splitZeroCorrectlyInto3Parts() {
+        var money = Money.of("0", CurrencyCode.BRL);
+        var parts = money.split(3);
 
-        assertThat(partes.size()).isEqualTo(3);
-        assertThat(partes.get(0).valor()).isEqualTo(new BigDecimal("0.01"));
-        assertThat(partes.get(1).valor()).isEqualTo(new BigDecimal("0.00"));
-        assertThat(partes.get(2).valor()).isEqualTo(new BigDecimal("0.00"));
+        assertThat(parts).containsExactly(
+                Money.of("0.00", CurrencyCode.BRL),
+                Money.of("0.00", CurrencyCode.BRL),
+                Money.of("0.00", CurrencyCode.BRL)
+        );
     }
 
     @Test
-    void rejeitarAlocacaoDeDinheiroParaQuantidadeInvalida() {
-        var money = Money.of("100.00", Moeda.BRL);
-        assertThatThrownBy(() -> money.alocar(0))
-            .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Número de partes deve ser maior que zero");
+    void split100CorrectlyInto4Parts() {
+        var money = Money.of("100.00", CurrencyCode.BRL);
+        var parts = money.split(4);
 
-        assertThatThrownBy(() -> money.alocar(-1))
+        assertThat(parts).hasSize(4);
+        assertThat(parts.get(0).amount()).isEqualTo(new BigDecimal("25.00"));
+        assertThat(parts.get(1).amount()).isEqualTo(new BigDecimal("25.00"));
+        assertThat(parts.get(2).amount()).isEqualTo(new BigDecimal("25.00"));
+        assertThat(parts.get(3).amount()).isEqualTo(new BigDecimal("25.00"));
+    }
+
+    @Test
+    void splitOneCentCorrectlyInto3Parts() {
+        var money = Money.of("0.01", CurrencyCode.BRL);
+        var parts = money.split(3);
+
+        assertThat(parts).hasSize(3);
+        assertThat(parts.get(0).amount()).isEqualTo(new BigDecimal("0.01"));
+        assertThat(parts.get(1).amount()).isEqualTo(new BigDecimal("0.00"));
+        assertThat(parts.get(2).amount()).isEqualTo(new BigDecimal("0.00"));
+    }
+
+    @Test
+    void rejectSplitForInvalidNumberOfParts() {
+        var money = Money.of("100.00", CurrencyCode.BRL);
+        assertThatThrownBy(() -> money.split(0))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Número de partes deve ser maior que zero");
+                .hasMessage("Number of parts must be greater than zero");
+
+        assertThatThrownBy(() -> money.split(-1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Number of parts must be greater than zero");
     }
 
     @Test
-    void somaDasPartesEhIgualAoOriginal() {
-        var original = Money.of("100.00", Moeda.BRL);
-        var soma = original.alocar(3).stream()
-                .reduce(Money.of("0", Moeda.BRL), Money::somar);
+    void sumOfPartsIsEqualToOriginal() {
+        var original = Money.of("100.00", CurrencyCode.BRL);
+        var sum = original.split(3).stream()
+                .reduce(Money.of("0", CurrencyCode.BRL), Money::add);
 
-        assertThat(soma).isEqualTo(original);
+        assertThat(sum).isEqualTo(original);
     }
 
     @Test
-    void listaDePartesEhImutavel() {
-        var original = Money.of("100.00", Moeda.BRL);
-        var partes = original.alocar(3);
-        assertThatThrownBy(() -> partes.add(Money.of("1.00", Moeda.BRL)))
+    void partsListIsImmutable() {
+        var original = Money.of("100.00", CurrencyCode.BRL);
+        var parts = original.split(3);
+        assertThatThrownBy(() -> parts.add(Money.of("1.00", CurrencyCode.BRL)))
                 .isInstanceOf(UnsupportedOperationException.class);
 
-        assertThatThrownBy(() -> partes.removeFirst())
+        assertThatThrownBy(() -> parts.removeFirst())
                 .isInstanceOf(UnsupportedOperationException.class);
 
-        assertThatThrownBy(() -> partes.set(0, Money.of("50.00", Moeda.BRL)))
+        assertThatThrownBy(() -> parts.set(0, Money.of("50.00", CurrencyCode.BRL)))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 
-    @ParameterizedTest(name = "{0} com pesos {1} -> {2}")
-    @MethodSource("cenariosDeRateio")
-    void ratearComValoresEPesosDiferentes(String valor, int[] pesos, List<String> esperado) {
-        var original = Money.of(valor, Moeda.BRL);
-        var partes = original.ratear(pesos);
+    @ParameterizedTest(name = "{0} with ratios {1} -> {2}")
+    @MethodSource("prorateScenarios")
+    void prorateWithDifferentAmountsAndRatios(String amount, int[] ratios, List<String> expected) {
+        var original = Money.of(amount, CurrencyCode.BRL);
+        var parts = original.prorate(ratios);
 
-        assertThat(partes).containsExactlyElementsOf(
-                esperado.stream()
-                        .map(v -> Money.of(v, Moeda.BRL))
+        assertThat(parts).containsExactlyElementsOf(
+                expected.stream()
+                        .map(v -> Money.of(v, CurrencyCode.BRL))
                         .toList());
 
-        assertThat(partes.stream()
-                .reduce(Money.of("0.00", Moeda.BRL), Money::somar))
+        assertThat(parts.stream()
+                .reduce(Money.of("0.00", CurrencyCode.BRL), Money::add))
                 .isEqualTo(original);
-
     }
 
     @Test
-    void rejeitarRateioComPesoNulo() {
-        var original = Money.of("100.00", Moeda.BRL);
-        assertThatThrownBy(() -> original.ratear(null))
+    void rejectProrateWithNullRatios() {
+        var original = Money.of("100.00", CurrencyCode.BRL);
+        assertThatThrownBy(() -> original.prorate(null))
                 .isInstanceOf(NullPointerException.class)
-                .hasMessage("Pesos não podem ser nulos");
+                .hasMessage("Ratios are required");
     }
 
     @Test
-    void rejeitarRateioComPesoVazio() {
-        var original = Money.of("100.00", Moeda.BRL);
-        assertThatThrownBy(() -> original.ratear())
+    void rejectProrateWithEmptyRatios() {
+        var original = Money.of("100.00", CurrencyCode.BRL);
+        assertThatThrownBy(() -> original.prorate())
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Pesos não podem ser vazios");
+                .hasMessage("Ratios must not be empty");
     }
 
     @Test
-    void rejeitarRateioComSomaDosPesosIgualZero() {
-        var original = Money.of("100.00", Moeda.BRL);
-        assertThatThrownBy(() -> original.ratear(0, 0))
+    void rejectProrateWithSumOfRatiosEqualToZero() {
+        var original = Money.of("100.00", CurrencyCode.BRL);
+        assertThatThrownBy(() -> original.prorate(0, 0))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Soma dos pesos deve ser maior que zero");
+                .hasMessage("Sum of ratios must be greater than zero");
     }
 
     @Test
-    void rejeitarRateioCompesoNegativo() {
-        var original = Money.of("100.00", Moeda.BRL);
-        assertThatThrownBy(() -> original.ratear(2, -1))
+    void rejectProrateWithNegativeRatio() {
+        var original = Money.of("100.00", CurrencyCode.BRL);
+        assertThatThrownBy(() -> original.prorate(2, -1))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Peso não pode ser negativo");
+                .hasMessage("Ratio must not be negative");
     }
 
-    @ParameterizedTest(name = "{1}% de {0} com {2} -> {3}")
+    @ParameterizedTest(name = "{1}% of {0} with {2} -> {3}")
     @CsvSource({
             "10.01, 10, UP, 1.01",
             "10.01, 10, DOWN, 1.00",
@@ -367,29 +361,29 @@ class MoneyTest {
             "100.00, 100, HALF_EVEN, 100.00",
             "10.05,  0,   HALF_EVEN, 0.00",
     })
-    void aplicaPercentualConformeORegraDeArredondamento(String valor, BigDecimal percentual, RoundingMode modo, String esperado) {
-        var original = Money.of(valor, Moeda.BRL);
-        var resultado = original.aplicarPercentual(percentual, modo);
-        assertThat(resultado).isEqualTo(Money.of(esperado, Moeda.BRL));
+    void applyPercentageAccordingToRoundingMode(String amount, BigDecimal percentage, RoundingMode roundingMode, String expected) {
+        var original = Money.of(amount, CurrencyCode.BRL);
+        var result = original.applyPercentage(percentage, roundingMode);
+        assertThat(result).isEqualTo(Money.of(expected, CurrencyCode.BRL));
     }
 
     @Test
-    void aplicarPercentualSemPercentual() {
-        var money = Money.of("10.05", Moeda.BRL);
+    void applyPercentageWithoutPercentage() {
+        var money = Money.of("10.05", CurrencyCode.BRL);
 
-        assertThatThrownBy(() -> money.aplicarPercentual(null, RoundingMode.HALF_EVEN))
+        assertThatThrownBy(() -> money.applyPercentage(null, RoundingMode.HALF_EVEN))
                 .isInstanceOf(NullPointerException.class)
-                .hasMessage("Percentual é obrigatório");
+                .hasMessage("Percentage is required");
     }
 
     @Test
-    void aplicarPercentualSemRegraDeArredondamento() {
-        var money = Money.of("10.05", Moeda.BRL);
-        var percentual = BigDecimal.valueOf(10);
+    void applyPercentageWithoutRoundingMode() {
+        var money = Money.of("10.05", CurrencyCode.BRL);
+        var percentage = BigDecimal.valueOf(10);
 
-        assertThatThrownBy(() -> money.aplicarPercentual(percentual, null))
+        assertThatThrownBy(() -> money.applyPercentage(percentage, null))
                 .isInstanceOf(NullPointerException.class)
-                .hasMessage("Regra de arredondamento é obrigatória");
+                .hasMessage("Rounding mode is required");
     }
 
 }
