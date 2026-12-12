@@ -1,6 +1,6 @@
 package com.mello.nathalia.zerosum.ledger.domain.money;
 
-import com.mello.nathalia.zerosum.ledger.domain.enuns.Moeda;
+import com.mello.nathalia.zerosum.ledger.domain.money.enums.Moeda;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
