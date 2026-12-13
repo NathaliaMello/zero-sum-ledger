@@ -65,6 +65,120 @@ class AccountTest {
     }
 
     @Test
+    void closingWithoutBalanceIsRejected() {
+        var account = Account.open(ID, "Judicial deposit", AccountType.LIABILITY,
+                CurrencyCode.BRL, brl("0.00"));
+        assertThatThrownBy(() -> account.close(null))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessage("Current balance is required");
+    }
+
+    @Test
+    void closesAnOpenAccountWithZeroBalance() {
+        var account = Account.open(ID, "Judicial deposit", AccountType.ASSET,
+                CurrencyCode.BRL, brl("0.00"));
+        account.close(brl("0.00"));
+
+        assertThat(account.getAccountStatus()).isEqualTo(AccountStatus.CLOSED);
+    }
+
+    @Test
+    void closesABlockedAccountWithZeroBalance() {
+        var account = Account.open(ID, "Judicial deposit", AccountType.LIABILITY,
+                CurrencyCode.BRL, brl("0.00"));
+        account.block();
+        account.close(brl("0.00"));
+
+        assertThat(account.getAccountStatus()).isEqualTo(AccountStatus.CLOSED);
+    }
+
+    @Test
+    void closingAnOpenAccountWithPositiveBalanceIsRejected() {
+        var account = Account.open(ID, "Judicial deposit", AccountType.ASSET,
+                CurrencyCode.BRL, brl("0.00"));
+
+        assertThatThrownBy(() -> account.close(brl("100.00")))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Only an account with zero balance can be closed. Current balance: 100.00");
+    }
+
+    @Test
+    void closingABlockedAccountWithPositiveBalanceIsRejected() {
+        var account = Account.open(ID, "Judicial deposit", AccountType.LIABILITY,
+                CurrencyCode.BRL, brl("0.00"));
+        account.block();
+
+        assertThatThrownBy(() -> account.close(brl("100.00")))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Only an account with zero balance can be closed. Current balance: 100.00");
+    }
+
+    @Test
+    void closingAnOpenAccountWithNegativeBalanceIsRejected() {
+        var account = Account.open(ID, "Judicial deposit", AccountType.ASSET,
+                CurrencyCode.BRL, brl("200.00"));
+
+        assertThatThrownBy(() -> account.close(brl("-100.00")))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Only an account with zero balance can be closed. Current balance: -100.00");
+    }
+
+    @Test
+    void closingABlockedAccountWithNegativeBalanceIsRejected() {
+        var account = Account.open(ID, "Judicial deposit", AccountType.LIABILITY,
+                CurrencyCode.BRL, brl("200.00"));
+        account.block();
+
+        assertThatThrownBy(() -> account.close(brl("-100.00")))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Only an account with zero balance can be closed. Current balance: -100.00");
+    }
+
+    @Test
+    void blockingAClosedAccountIsRejected() {
+        var account = Account.open(ID, "Judicial deposit", AccountType.LIABILITY,
+                CurrencyCode.BRL, brl("0.00"));
+        account.close(brl("0.00"));
+
+        assertThatThrownBy(account::block)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Only an open account can be blocked. Current status: CLOSED");
+    }
+
+    @Test
+    void unblockingAClosedAccountIsRejected() {
+        var account = Account.open(ID, "Judicial deposit", AccountType.LIABILITY,
+                CurrencyCode.BRL, brl("0.00"));
+        account.close(brl("0.00"));
+
+        assertThatThrownBy(account::unblock)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Only a blocked account can be unblocked. Current status: CLOSED");
+    }
+
+    @Test
+    void closingAClosedAccountIsRejected() {
+        var account = Account.open(ID, "Judicial deposit", AccountType.LIABILITY,
+                CurrencyCode.BRL, brl("0.00"));
+        account.close(brl("0.00"));
+
+        assertThatThrownBy(() -> account.close(brl("0.00")))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Only an open or blocked account can be closed. Current status: CLOSED");
+    }
+
+    @Test
+    void rejectedCloseKeepsTheStatus() {
+        var account = Account.open(ID, "Judicial deposit", AccountType.LIABILITY,
+                CurrencyCode.BRL, brl("200.00"));
+
+        assertThatThrownBy(() -> account.close(brl("-100.00")))
+                .isInstanceOf(IllegalStateException.class);
+
+        assertThat(account.getAccountStatus()).isEqualTo(AccountStatus.OPEN);
+    }
+
+    @Test
     void accountWithNegativeLimitIsRejected() {
         assertThatThrownBy(() -> Account.open(ID, "Judicial deposit", AccountType.LIABILITY,
                 CurrencyCode.BRL, brl("-100.00")))
@@ -178,6 +292,11 @@ class AccountTest {
         assertThatThrownBy(account::unblock)
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("Only a blocked account can be unblocked. Current status: OPEN");
+    }
+
+    private static Account openAccount(AccountType type) {
+        return Account.open(ID, "Judicial deposit", type,
+                CurrencyCode.BRL, brl("0.00"));
     }
 
 }

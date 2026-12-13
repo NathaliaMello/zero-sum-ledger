@@ -312,10 +312,10 @@
 
 ### Critérios de aceite
 
-- [ ] Dada uma conta ABERTA com saldo 0,00, quando encerro, então o status passa a ENCERRADA.
-- [ ] Dada uma conta BLOQUEADA com saldo 0,00, quando encerro, então o status passa a ENCERRADA.
-- [ ] Dada uma conta ABERTA ou BLOQUEADA com saldo diferente de zero (positivo ou negativo), quando encerro, então a operação é rejeitada.
-- [ ] Dada uma conta ENCERRADA, quando tento encerrar, bloquear ou reabrir, então a operação é rejeitada.
+- [x] Dada uma conta ABERTA com saldo 0,00, quando encerro, então o status passa a ENCERRADA.
+- [x] Dada uma conta BLOQUEADA com saldo 0,00, quando encerro, então o status passa a ENCERRADA.
+- [x] Dada uma conta ABERTA ou BLOQUEADA com saldo diferente de zero (positivo ou negativo), quando encerro, então a operação é rejeitada.
+- [x] Dada uma conta ENCERRADA, quando tento encerrar, bloquear ou reabrir, então a operação é rejeitada.
 
 <a id="hu12"></a>
 

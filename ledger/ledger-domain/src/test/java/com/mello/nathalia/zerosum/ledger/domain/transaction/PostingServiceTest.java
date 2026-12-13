@@ -30,6 +30,8 @@ class PostingServiceTest {
             new AccountId(UUID.fromString("00000000-0000-0000-0000-0000000000c4"));
     private static final AccountId UNKNOWN_ACCOUNT =
             new AccountId(UUID.fromString("00000000-0000-0000-0000-0000000000c5"));
+    private static final AccountId CLOSED_ACCOUNT =
+            new AccountId(UUID.fromString("00000000-0000-0000-0000-0000000000c6"));
 
     private static final Instant OCCURRED_AT = Instant.parse("2026-12-13T10:00:00Z");
 
@@ -192,6 +194,20 @@ class PostingServiceTest {
         assertThatThrownBy(() -> service.post(null))
                 .isInstanceOf(NullPointerException.class)
                 .hasMessage("Transaction is required");
+    }
+
+    @Test
+    void postingToClosedAccountIsRejected() {
+        var closed = Account.open(CLOSED_ACCOUNT, "Closed account", AccountType.LIABILITY,
+                CurrencyCode.BRL, brl("0.00"));
+        closed.close(brl("0.00"));
+        accounts.add(closed);
+
+        assertThatThrownBy(() -> service.post(deposit(CLOSED_ACCOUNT, "100.00")))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Only opened accounts can post transactions. This account is currently CLOSED");
+
+        assertThat(balanceOf(CASH)).isEqualTo(brl("0.00"));
     }
 
     private Money balanceOf(AccountId id) {

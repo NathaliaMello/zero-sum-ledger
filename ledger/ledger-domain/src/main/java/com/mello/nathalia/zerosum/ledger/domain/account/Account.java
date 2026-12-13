@@ -4,7 +4,9 @@ import com.mello.nathalia.zerosum.ledger.domain.account.enums.AccountStatus;
 import com.mello.nathalia.zerosum.ledger.domain.account.enums.AccountType;
 import com.mello.nathalia.zerosum.ledger.domain.money.Money;
 import com.mello.nathalia.zerosum.ledger.domain.money.enums.CurrencyCode;
+import com.mello.nathalia.zerosum.ledger.domain.transaction.BalanceCalculator;
 
+import java.math.BigDecimal;
 import java.util.Objects;
 
 public class Account {
@@ -34,6 +36,20 @@ public class Account {
                     "Only a blocked account can be unblocked. Current status: " + accountStatus);
         }
         accountStatus = AccountStatus.OPEN;
+    }
+
+    public void close(Money currentBalance) {
+        Objects.requireNonNull(currentBalance, "Current balance is required");
+        if (accountStatus != AccountStatus.OPEN && accountStatus != AccountStatus.BLOCKED) {
+            throw new IllegalStateException(
+                    "Only an open or blocked account can be closed. Current status: " + accountStatus);
+        }
+        if (!currentBalance.isZero()) {
+            throw new IllegalStateException(
+                    "Only an account with zero balance can be closed. Current balance: "
+                            + currentBalance.amount());
+        }
+        accountStatus = AccountStatus.CLOSED;
     }
 
     private Account(AccountId id, String description, AccountType accountType, CurrencyCode currencyCode,
