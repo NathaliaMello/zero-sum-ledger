@@ -162,9 +162,9 @@
 - [x] Dada a ausência de tipo contábil ou de moeda, quando abro a conta, então a abertura é rejeitada.
 - [x] Dada uma conta aberta, quando procuro uma forma de alterar seu tipo ou sua moeda, então ela não existe.
 
-<a id="hu06"></a>
-
 > Entrgue em: `PR#8`
+
+<a id="hu06"></a>
 
 ## HU06 — Bloquear e desbloquear conta
 
@@ -178,11 +178,13 @@
 
 ### Critérios de aceite
 
-- [ ] Dada uma conta ABERTA, quando bloqueio, então o status passa a BLOQUEADA.
-- [ ] Dada uma conta BLOQUEADA, quando desbloqueio, então o status volta a ABERTA.
-- [ ] Dada uma conta BLOQUEADA, quando tento bloquear de novo, então a operação é rejeitada.
-- [ ] Dada uma conta ABERTA, quando tento desbloquear, então a operação é rejeitada.
-- [ ] Dada uma conta ENCERRADA, quando tento bloquear ou desbloquear, então a operação é rejeitada.
+- [x] Dada uma conta ABERTA, quando bloqueio, então o status passa a BLOQUEADA.
+- [x] Dada uma conta BLOQUEADA, quando desbloqueio, então o status volta a ABERTA.
+- [x] Dada uma conta BLOQUEADA, quando tento bloquear de novo, então a operação é rejeitada.
+- [x] Dada uma conta ABERTA, quando tento desbloquear, então a operação é rejeitada.
+- [x] Dada uma conta ENCERRADA, quando tento bloquear ou desbloquear, então a operação é rejeitada.
+
+> Entrgue em: `PR#9`
 
 <a id="hu07"></a>
 

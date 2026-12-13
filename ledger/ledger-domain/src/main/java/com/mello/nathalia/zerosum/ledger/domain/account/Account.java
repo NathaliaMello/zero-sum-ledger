@@ -71,8 +71,6 @@ public class Account {
         return description;
     }
 
-
-
     public AccountId getId() {
         return id;
     }
