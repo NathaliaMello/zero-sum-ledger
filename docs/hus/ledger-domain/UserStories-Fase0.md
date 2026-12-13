@@ -286,15 +286,17 @@
 
 ### Critérios de aceite
 
-- [ ] Dada uma conta PASSIVO com limite 0,00 e saldo 50,00, quando aplico um débito de 80,00, então a transação é rejeitada.
-- [ ] Dada uma conta PASSIVO com limite 100,00 e saldo 50,00, quando aplico um débito de 120,00, então a transação é aceita e o saldo fica −70,00.
-- [ ] Dada a mesma conta, quando aplico um débito de 200,00, então a transação é rejeitada, porque o saldo ficaria em −150,00.
-- [ ] Dada uma conta ENCERRADA, quando uma transação a envolve, então ela é rejeitada.
-- [ ] Dada uma conta BLOQUEADA, quando uma transação a debita ou a credita, então ela é rejeitada nos dois casos.
-- [ ] Dado um lançamento que referencia uma conta inexistente, quando aplico a transação, então ela é rejeitada.
-- [ ] Dado um lançamento em BRL numa conta em USD, quando aplico a transação, então ela é rejeitada.
-- [ ] Dada uma transação rejeitada por qualquer conta, quando consulto os saldos de todas as contas envolvidas, então nenhum mudou.
+- [x] Dada uma conta PASSIVO com limite 0,00 e saldo 50,00, quando aplico um débito de 80,00, então a transação é rejeitada.
+- [x] Dada uma conta PASSIVO com limite 100,00 e saldo 50,00, quando aplico um débito de 120,00, então a transação é aceita e o saldo fica −70,00.
+- [x] Dada a mesma conta, quando aplico um débito de 200,00, então a transação é rejeitada, porque o saldo ficaria em −150,00.
+- [x] Dada uma conta ENCERRADA, quando uma transação a envolve, então ela é rejeitada.
+- [x] Dada uma conta BLOQUEADA, quando uma transação a debita ou a credita, então ela é rejeitada nos dois casos.
+- [x] Dado um lançamento que referencia uma conta inexistente, quando aplico a transação, então ela é rejeitada.
+- [x] Dado um lançamento em BRL numa conta em USD, quando aplico a transação, então ela é rejeitada.
+- [x] Dada uma transação rejeitada por qualquer conta, quando consulto os saldos de todas as contas envolvidas, então nenhum mudou.
 
+> Entregue em: `PR#12`
+> 
 <a id="hu11"></a>
 
 ## HU11 — Encerrar conta
