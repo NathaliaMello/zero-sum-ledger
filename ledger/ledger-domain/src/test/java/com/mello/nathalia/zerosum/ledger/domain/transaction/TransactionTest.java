@@ -30,6 +30,9 @@ class TransactionTest {
     private static Money brl(String amount) {
         return Money.of(amount, CurrencyCode.BRL);
     }
+    private static Money usd(String amount) {
+        return Money.of(amount, CurrencyCode.USD);
+    }
 
     @Test
     void registerANewTransaction() {
@@ -232,5 +235,40 @@ class TransactionTest {
 
         assertThatThrownBy(() -> transaction.getEntries().set(0, credit))
                 .isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
+    void transactionWithRepeatingAccountEntriesIsRejected() {
+        var debitA = Entry.debit(ACCOUNT_A, brl("120.00"));
+        var creditC = Entry.credit(ACCOUNT_C, brl("60.00"));
+        var creditC2 = Entry.credit(ACCOUNT_C, brl("60.00"));
+
+        assertThatThrownBy(() -> Transaction.register(TRANSACTION_ID, TransactionType.TRANSFER,
+                "Transfer A to C", OCCURRED_AT, List.of(debitA, creditC, creditC2)))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Each account can appear only once in a transaction");
+    }
+
+    @Test
+    void transactionWithMixedCurrenciesIsRejected() {
+        var debitA = Entry.debit(ACCOUNT_A, brl("60.00"));
+        var creditC = Entry.credit(ACCOUNT_C, usd("60.00"));
+
+        assertThatThrownBy(() -> Transaction.register(TRANSACTION_ID, TransactionType.TRANSFER,
+                "Transfer A to C", OCCURRED_AT, List.of(debitA, creditC)))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Transaction entries must be in the same currency");
+
+    }
+
+    @Test
+    void transactionDebitingAndCreditingTheSameAccountIsRejected() {
+        var debit = Entry.debit(ACCOUNT_A, brl("100.00"));
+        var credit = Entry.credit(ACCOUNT_A, brl("100.00"));
+
+        assertThatThrownBy(() -> Transaction.register(TRANSACTION_ID, TransactionType.TRANSFER,
+                "Transfer A to A", OCCURRED_AT, List.of(debit, credit)))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Each account can appear only once in a transaction");
     }
 }
