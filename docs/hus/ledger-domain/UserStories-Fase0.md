@@ -236,9 +236,9 @@
 
 ### Critérios de aceite
 
-- [ ] Dado um débito de 100,00 BRL e um crédito de 100,00 USD, quando registro a transação, então ela é rejeitada.
-- [ ] Dado um débito e um crédito na mesma conta, quando registro a transação, então ela é rejeitada.
-- [ ] Dado um débito de 100,00 no caixa e dois créditos de 60,00 e 40,00 na mesma conta de cliente, quando registro a transação, então ela é rejeitada.
+- [x] Dado um débito de 100,00 BRL e um crédito de 100,00 USD, quando registro a transação, então ela é rejeitada.
+- [x] Dado um débito e um crédito na mesma conta, quando registro a transação, então ela é rejeitada.
+- [x] Dado um débito de 100,00 no caixa e dois créditos de 60,00 e 40,00 na mesma conta de cliente, quando registro a transação, então ela é rejeitada.
 
 <a id="hu09"></a>
 
