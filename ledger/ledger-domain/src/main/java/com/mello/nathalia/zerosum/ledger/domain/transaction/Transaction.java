@@ -43,6 +43,12 @@ public class Transaction {
         if (entries.size() < 2) {
             throw new IllegalArgumentException("Transaction must have at least two entries");
         }
+        if (!areEntriesInSameCurrency(entries)) {
+            throw new IllegalArgumentException("Transaction entries must be in the same currency");
+        }
+        if (!hasNoRepeatedAccounts(entries)) {
+            throw new IllegalArgumentException("Each account can appear only once in a transaction");
+        }
         if (!isBalanced(entries)) {
             throw new IllegalArgumentException("Transaction entries must have equal debits and credits");
         }
@@ -59,6 +65,19 @@ public class Transaction {
                 .filter(entry -> entry.type() == type)
                 .map(Entry::amount)
                 .reduce(Money.of("0", currency), Money::add);
+    }
+
+    private static boolean areEntriesInSameCurrency(List<Entry> entries) {
+        var currency = entries.getFirst().amount().currencyCode();
+        return entries.stream()
+                .allMatch(entry -> entry.amount().currencyCode().equals(currency));
+    }
+
+    private static boolean hasNoRepeatedAccounts(List<Entry> entries) {
+        return entries.stream()
+                .map(Entry::accountId)
+                .distinct()
+                .count() == entries.size();
     }
 
     public TransactionId getId() {

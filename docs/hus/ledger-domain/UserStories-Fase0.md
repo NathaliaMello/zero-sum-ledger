@@ -40,7 +40,7 @@
 - [x] Dado 10,0 BRL e 10,00 BRL, quando comparo os dois, então são iguais e têm o mesmo hash.
 - [x] Dado 10,00 BRL e 10,00 USD, quando comparo os dois, então são diferentes.
 
-> Entrgue em: `PR #1` 
+> Entregue em: `PR #1` 
 
 <a id="hu02"></a>
 
@@ -63,7 +63,7 @@
 - [x] Dado 10,00 BRL e 5,00 USD, quando somo, subtraio ou comparo, então a operação é rejeitada.
 - [x] Dado 10,00 BRL, quando somo 5,00 BRL a ele, então o Dinheiro original continua valendo 10,00.
 
-> Entrgue em: `PR #2` 
+> Entregue em: `PR #2` 
 
 <a id="hu03"></a>
 
@@ -84,7 +84,7 @@
 - [x] Dado 0,01 BRL, quando divido em 3 partes, então recebo 0,01, 0,00 e 0,00.
 - [x] Dado qualquer valor, quando divido em zero ou menos partes, então a operação é rejeitada.
 
-> Entrgue em: `PR #3`
+> Entregue em: `PR #3`
 
 <a id="hu03.1"></a>
 
@@ -115,7 +115,7 @@
 - [x] Dado pesos 0/0/0, quando rateio, então a operação é rejeitada
 - [x] Dado qualquer valor e quaisquer pesos válidos, quando rateio, então a soma das partes é igual ao original
 
-> Entrgue em: `RP#5`
+> Entregue em: `RP#5`
 
 <a id="hu04"></a>
 
@@ -136,7 +136,7 @@
 - [x] Dado 10% de 10,05 BRL, quando aplico com arredondamento meio para o par, então o resultado é 1,00.
 - [x] Dado qualquer percentual, quando não informo a regra de arredondamento, então a operação é rejeitada.
 
-> Entrgue em: `PR#6`
+> Entregue em: `PR#6`
 
 <a id="hu05"></a>
 
@@ -162,7 +162,7 @@
 - [x] Dada a ausência de tipo contábil ou de moeda, quando abro a conta, então a abertura é rejeitada.
 - [x] Dada uma conta aberta, quando procuro uma forma de alterar seu tipo ou sua moeda, então ela não existe.
 
-> Entrgue em: `PR#8`
+> Entregue em: `PR#8`
 
 <a id="hu06"></a>
 
@@ -184,7 +184,7 @@
 - [x] Dada uma conta ABERTA, quando tento desbloquear, então a operação é rejeitada.
 - [x] Dada uma conta ENCERRADA, quando tento bloquear ou desbloquear, então a operação é rejeitada.
 
-> Entrgue em: `PR#9`
+> Entregue em: `PR#9`
 
 <a id="hu07"></a>
 
@@ -211,14 +211,16 @@
 
 ### Critérios de aceite
 
-- [ ] Dado um débito de 100,00 na conta A e um crédito de 100,00 na conta B, quando registro uma TRANSFERÊNCIA com descrição e momento, então ela é aceita e recebe um identificador.
-- [ ] Dado um débito de 60,00 na conta do voucher, um débito de 40,00 na conta do cartão e um crédito de 100,00 na conta do mercado, quando registro a transação, então ela é aceita.
-- [ ] Dado um débito de 100,00 e um crédito de 90,00, quando registro a transação, então ela é rejeitada por estar desbalanceada.
-- [ ] Dado um único lançamento, quando registro a transação, então ela é rejeitada.
-- [ ] Dado um lançamento com valor zero ou negativo, quando crio o lançamento, então ele é rejeitado.
-- [ ] Dada a ausência de tipo, descrição ou momento, quando registro a transação, então ela é rejeitada.
-- [ ] Dada uma transação registrada, quando procuro uma forma de alterar seus dados ou sua lista de lançamentos, então ela não existe.
+- [x] Dado um débito de 100,00 na conta A e um crédito de 100,00 na conta B, quando registro uma TRANSFERÊNCIA com descrição e momento, então ela é aceita e recebe um identificador.
+- [x] Dado um débito de 60,00 na conta do voucher, um débito de 40,00 na conta do cartão e um crédito de 100,00 na conta do mercado, quando registro a transação, então ela é aceita.
+- [x] Dado um débito de 100,00 e um crédito de 90,00, quando registro a transação, então ela é rejeitada por estar desbalanceada.
+- [x] Dado um único lançamento, quando registro a transação, então ela é rejeitada.
+- [x] Dado um lançamento com valor zero ou negativo, quando crio o lançamento, então ele é rejeitado.
+- [x] Dada a ausência de tipo, descrição ou momento, quando registro a transação, então ela é rejeitada.
+- [x] Dada uma transação registrada, quando procuro uma forma de alterar seus dados ou sua lista de lançamentos, então ela não existe.
 
+> Entregue em: `PR#10`
+> 
 <a id="hu08"></a>
 
 ## HU08 — Impedir transações anômalas
@@ -234,10 +236,12 @@
 
 ### Critérios de aceite
 
-- [ ] Dado um débito de 100,00 BRL e um crédito de 100,00 USD, quando registro a transação, então ela é rejeitada.
-- [ ] Dado um débito e um crédito na mesma conta, quando registro a transação, então ela é rejeitada.
-- [ ] Dado um débito de 100,00 no caixa e dois créditos de 60,00 e 40,00 na mesma conta de cliente, quando registro a transação, então ela é rejeitada.
+- [x] Dado um débito de 100,00 BRL e um crédito de 100,00 USD, quando registro a transação, então ela é rejeitada.
+- [x] Dado um débito e um crédito na mesma conta, quando registro a transação, então ela é rejeitada.
+- [x] Dado um débito de 100,00 no caixa e dois créditos de 60,00 e 40,00 na mesma conta de cliente, quando registro a transação, então ela é rejeitada.
 
+> Entregue em: `PR#11`
+> 
 <a id="hu09"></a>
 
 ## HU09 — Calcular o saldo de uma conta
@@ -254,12 +258,14 @@
 
 ### Critérios de aceite
 
-- [ ] Dada uma conta sem lançamentos, quando calculo o saldo, então ele é 0,00.
-- [ ] Dada uma conta PASSIVO com crédito de 100,00 e débito de 30,00, quando calculo o saldo, então ele é 70,00.
-- [ ] Dada uma conta ATIVO com débito de 100,00 e crédito de 30,00, quando calculo o saldo, então ele é 70,00.
-- [ ] Dado um depósito em espécie de 100,00 (débito no caixa ATIVO, crédito na conta do cliente PASSIVO), quando calculo os dois saldos, então ambos aumentaram 100,00.
-- [ ] Dada uma conta PASSIVO com crédito de 50,00 e débito de 80,00, quando calculo o saldo, então ele é −30,00.
+- [x] Dada uma conta sem lançamentos, quando calculo o saldo, então ele é 0,00.
+- [x] Dada uma conta PASSIVO com crédito de 100,00 e débito de 30,00, quando calculo o saldo, então ele é 70,00.
+- [x] Dada uma conta ATIVO com débito de 100,00 e crédito de 30,00, quando calculo o saldo, então ele é 70,00.
+- [x] Dado um depósito em espécie de 100,00 (débito no caixa ATIVO, crédito na conta do cliente PASSIVO), quando calculo os dois saldos, então ambos aumentaram 100,00.
+- [x] Dada uma conta PASSIVO com crédito de 50,00 e débito de 80,00, quando calculo o saldo, então ele é −30,00.
 
+> Entregue em: `PR#11`
+> 
 <a id="hu10"></a>
 
 ## HU10 — Validar a transação contra o estado das contas
