@@ -156,13 +156,15 @@
 
 ### Critérios de aceite
 
-- [ ] Dada uma descrição, tipo PASSIVO, moeda BRL e limite 0,00 BRL, quando abro a conta, então ela recebe um identificador e nasce com status ABERTA.
-- [ ] Dado um limite de −10,00 BRL, quando abro a conta, então a abertura é rejeitada.
-- [ ] Dada uma conta em BRL e um limite em USD, quando abro a conta, então a abertura é rejeitada.
-- [ ] Dada a ausência de tipo contábil ou de moeda, quando abro a conta, então a abertura é rejeitada.
-- [ ] Dada uma conta aberta, quando procuro uma forma de alterar seu tipo ou sua moeda, então ela não existe.
+- [x] Dada uma descrição, tipo PASSIVO, moeda BRL e limite 0,00 BRL, quando abro a conta, então ela recebe um identificador e nasce com status ABERTA.
+- [x] Dado um limite de −10,00 BRL, quando abro a conta, então a abertura é rejeitada.
+- [x] Dada uma conta em BRL e um limite em USD, quando abro a conta, então a abertura é rejeitada.
+- [x] Dada a ausência de tipo contábil ou de moeda, quando abro a conta, então a abertura é rejeitada.
+- [x] Dada uma conta aberta, quando procuro uma forma de alterar seu tipo ou sua moeda, então ela não existe.
 
 <a id="hu06"></a>
+
+> Entrgue em: `PR#8`
 
 ## HU06 — Bloquear e desbloquear conta
 

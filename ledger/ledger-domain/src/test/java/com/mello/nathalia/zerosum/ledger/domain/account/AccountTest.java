@@ -143,6 +143,43 @@ class AccountTest {
                 .hasMessage("Account limit amount is required");
     }
 
+    @Test
+    void blockAccountWhenAccountIsOpen() {
+        Account account = Account.open(ID, "Judicial deposit", AccountType.LIABILITY,
+                CurrencyCode.BRL, brl("0.00"));
+        account.block();
+        assertThat(account.getAccountStatus()).isEqualTo(AccountStatus.BLOCKED);
+    }
+
+    @Test
+    void blockAccountWhenAccountIsAlreadyBlockedIsRejected() {
+        Account account = Account.open(ID, "Judicial deposit", AccountType.LIABILITY,
+                CurrencyCode.BRL, brl("0.00"));
+        account.block();
+        assertThatThrownBy(account::block)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Only an open account can be blocked. Current status: BLOCKED");
+    }
+
+    @Test
+    void unblockAccountWhenAccountIsBlocked() {
+        Account account = Account.open(ID, "Judicial deposit", AccountType.LIABILITY,
+                CurrencyCode.BRL, brl("0.00"));
+        account.block();
+        account.unblock();
+        assertThat(account.getAccountStatus()).isEqualTo(AccountStatus.OPEN);
+    }
+
+    @Test
+    void unblockAccountWhenAccountIsAlreadyUnblockedIsRejected() {
+        Account account = Account.open(ID, "Judicial deposit", AccountType.LIABILITY,
+                CurrencyCode.BRL, brl("0.00"));
+
+        assertThatThrownBy(account::unblock)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Only a blocked account can be unblocked. Current status: OPEN");
+    }
+
 }
 
 

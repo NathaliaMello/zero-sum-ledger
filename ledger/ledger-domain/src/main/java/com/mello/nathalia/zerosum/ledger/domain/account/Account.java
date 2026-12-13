@@ -20,6 +20,22 @@ public class Account {
         return new Account(id, description, type, currencyCode, limit, AccountStatus.OPEN);
     }
 
+    public void block() {
+        if (accountStatus != AccountStatus.OPEN) {
+            throw new IllegalStateException(
+                    "Only an open account can be blocked. Current status: " + accountStatus);
+        }
+        accountStatus = AccountStatus.BLOCKED;
+    }
+
+    public void unblock() {
+        if (accountStatus != AccountStatus.BLOCKED) {
+            throw new IllegalStateException(
+                    "Only a blocked account can be unblocked. Current status: " + accountStatus);
+        }
+        accountStatus = AccountStatus.OPEN;
+    }
+
     private Account(AccountId id, String description, AccountType accountType, CurrencyCode currencyCode,
                     Money limit, AccountStatus accountStatus) {
         this.id = Objects.requireNonNull(id, "Account id is required");
@@ -54,6 +70,8 @@ public class Account {
         }
         return description;
     }
+
+
 
     public AccountId getId() {
         return id;
