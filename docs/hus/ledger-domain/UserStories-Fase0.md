@@ -240,6 +240,8 @@
 - [x] Dado um débito e um crédito na mesma conta, quando registro a transação, então ela é rejeitada.
 - [x] Dado um débito de 100,00 no caixa e dois créditos de 60,00 e 40,00 na mesma conta de cliente, quando registro a transação, então ela é rejeitada.
 
+> Entregue em: `PR#11`
+> 
 <a id="hu09"></a>
 
 ## HU09 — Calcular o saldo de uma conta
@@ -256,12 +258,14 @@
 
 ### Critérios de aceite
 
-- [ ] Dada uma conta sem lançamentos, quando calculo o saldo, então ele é 0,00.
-- [ ] Dada uma conta PASSIVO com crédito de 100,00 e débito de 30,00, quando calculo o saldo, então ele é 70,00.
-- [ ] Dada uma conta ATIVO com débito de 100,00 e crédito de 30,00, quando calculo o saldo, então ele é 70,00.
-- [ ] Dado um depósito em espécie de 100,00 (débito no caixa ATIVO, crédito na conta do cliente PASSIVO), quando calculo os dois saldos, então ambos aumentaram 100,00.
-- [ ] Dada uma conta PASSIVO com crédito de 50,00 e débito de 80,00, quando calculo o saldo, então ele é −30,00.
+- [x] Dada uma conta sem lançamentos, quando calculo o saldo, então ele é 0,00.
+- [x] Dada uma conta PASSIVO com crédito de 100,00 e débito de 30,00, quando calculo o saldo, então ele é 70,00.
+- [x] Dada uma conta ATIVO com débito de 100,00 e crédito de 30,00, quando calculo o saldo, então ele é 70,00.
+- [x] Dado um depósito em espécie de 100,00 (débito no caixa ATIVO, crédito na conta do cliente PASSIVO), quando calculo os dois saldos, então ambos aumentaram 100,00.
+- [x] Dada uma conta PASSIVO com crédito de 50,00 e débito de 80,00, quando calculo o saldo, então ele é −30,00.
 
+> Entregue em: `PR#11`
+> 
 <a id="hu10"></a>
 
 ## HU10 — Validar a transação contra o estado das contas
