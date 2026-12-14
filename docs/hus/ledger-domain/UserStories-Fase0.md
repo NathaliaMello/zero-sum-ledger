@@ -337,10 +337,10 @@
 
 ### Critérios de aceite
 
-- [ ] Dada uma TRANSFERÊNCIA com débito de 100,00 em A e crédito de 100,00 em B, quando estorno, então é criada uma transação ESTORNO com crédito de 100,00 em A, débito de 100,00 em B e referência à transação original.
-- [ ] Dada uma transação estornada, quando calculo os saldos de A e B, então são iguais aos de antes da transação original.
-- [ ] Dada uma transação estornada, quando consulto o histórico, então a original e o estorno aparecem, e nenhuma delas foi apagada.
-- [ ] Dada uma transação do tipo ESTORNO, quando tento estorná-la, então a operação é rejeitada.
-- [ ] Dada uma transação já estornada, quando tento estorná-la de novo, então a operação é rejeitada.
-- [ ] Dada uma transação de tipo diferente de ESTORNO, quando tento criá-la referenciando outra transação, então a criação é rejeitada.
-- [ ] Dado um estorno que referencia uma transação inexistente, quando aplico, então ele é rejeitado.
+- [x] Dada uma TRANSFERÊNCIA com débito de 100,00 em A e crédito de 100,00 em B, quando estorno, então é criada uma transação ESTORNO com crédito de 100,00 em A, débito de 100,00 em B e referência à transação original.
+- [x] Dada uma transação estornada, quando calculo os saldos de A e B, então são iguais aos de antes da transação original.
+- [x] Dada uma transação estornada, quando consulto o histórico, então a original e o estorno aparecem, e nenhuma delas foi apagada.
+- [x] Dada uma transação do tipo ESTORNO, quando tento estorná-la, então a operação é rejeitada.
+- [x] Dada uma transação já estornada, quando tento estorná-la de novo, então a operação é rejeitada.
+- [x] Dada uma transação de tipo diferente de ESTORNO, quando tento criá-la referenciando outra transação, então a criação é rejeitada.
+- [x] Dado um estorno que referencia uma transação inexistente, quando aplico, então ele é rejeitado.
