@@ -7,6 +7,7 @@ import com.mello.nathalia.zerosum.ledger.domain.transaction.enuns.TransactionTyp
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 
 public class Transaction {
@@ -15,20 +16,42 @@ public class Transaction {
     private final String description;
     private final Instant occurredAt;
     private final List<Entry> entries;
+    private final TransactionId reversalOf;
 
     public static Transaction register(TransactionId id, TransactionType type, String description,
                                        Instant occurredAt, List<Entry> entries) {
-        return new Transaction(id, type, description, occurredAt, entries);
+        return new Transaction(id, type, description, occurredAt, entries, null);
+    }
+
+    public Transaction reverse(TransactionId reversalId, Instant occurredAt) {
+        if (type == TransactionType.REVERSAL) {
+            throw new IllegalStateException("A reversal cannot be reversed");
+        }
+        var mirrored = entries.stream()
+                .map(entry -> new Entry(entry.accountId(), entry.type().opposite(), entry.amount()))
+                .toList();
+
+        return new Transaction(reversalId, TransactionType.REVERSAL,
+                "Reversal of: " + description, occurredAt, mirrored, id);
+    }
+
+    public Optional<TransactionId> getReversalOf() {
+        return Optional.ofNullable(reversalOf);
     }
 
     private Transaction(TransactionId id, TransactionType type, String description,
-                        Instant occurredAt, List<Entry> entries) {
+                        Instant occurredAt, List<Entry> entries, TransactionId reversalOf) {
         this.id = Objects.requireNonNull(id, "Transaction id is required");
         this.type = Objects.requireNonNull(type, "Transaction type is required");
         this.description = validateDescription(description);
         this.occurredAt = Objects.requireNonNull(occurredAt, "Transaction occurrence time is required");
         this.entries = validateEntries(
                 List.copyOf(Objects.requireNonNull(entries, "Transaction entries are required")));
+        if ((type == TransactionType.REVERSAL) != (reversalOf != null)) {
+            throw new IllegalArgumentException(
+                    "Only a reversal references another transaction, and every reversal must");
+        }
+        this.reversalOf = reversalOf;
     }
 
     private static String validateDescription(String description) {
