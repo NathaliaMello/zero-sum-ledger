@@ -271,4 +271,67 @@ class TransactionTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Each account can appear only once in a transaction");
     }
+
+    @Test
+    void registeringAReversalIsRejected() {
+        assertThatThrownBy(() -> Transaction.register(TRANSACTION_ID, TransactionType.REVERSAL,
+                "Fake reversal", OCCURRED_AT, List.of(
+                        Entry.debit(ACCOUNT_A, brl("100.00")),
+                        Entry.credit(ACCOUNT_B, brl("100.00")))))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("reversal");
+    }
+
+    @Test
+    void registeredTransactionHasNoReversalReference() {
+        var transaction = transfer();
+
+        assertThat(transaction.getReversalOf()).isEmpty();
+    }
+
+    @Test
+    void reversingMirrorsTheEntriesAndReferencesTheOriginal() {
+        var original = transfer();
+
+        var reversal = original.reverse(OTHER_TRANSACTION_ID, OCCURRED_AT_2);
+
+        assertThat(reversal.getId()).isEqualTo(OTHER_TRANSACTION_ID);
+        assertThat(reversal.getType()).isEqualTo(TransactionType.REVERSAL);
+        assertThat(reversal.getOccurredAt()).isEqualTo(OCCURRED_AT_2);
+        assertThat(reversal.getReversalOf()).contains(TRANSACTION_ID);
+        assertThat(reversal.getEntries()).containsExactly(
+                Entry.credit(ACCOUNT_A, brl("100.00")),
+                Entry.debit(ACCOUNT_B, brl("100.00")));
+    }
+
+    @Test
+    void reversingAReversalIsRejected() {
+        var reversal = transfer().reverse(OTHER_TRANSACTION_ID, OCCURRED_AT_2);
+
+        assertThatThrownBy(() -> reversal.reverse(
+                new TransactionId(UUID.fromString("00000000-0000-0000-0000-00000000000f")),
+                OCCURRED_AT_2))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("A reversal cannot be reversed");
+    }
+
+    @Test
+    void reversingKeepsTheOriginalUnchanged() {
+        var original = transfer();
+
+        original.reverse(OTHER_TRANSACTION_ID, OCCURRED_AT_2);
+
+        assertThat(original.getType()).isEqualTo(TransactionType.TRANSFER);
+        assertThat(original.getReversalOf()).isEmpty();
+        assertThat(original.getEntries()).containsExactly(
+                Entry.debit(ACCOUNT_A, brl("100.00")),
+                Entry.credit(ACCOUNT_B, brl("100.00")));
+    }
+
+    private static Transaction transfer() {
+        return Transaction.register(TRANSACTION_ID, TransactionType.TRANSFER,
+                "Transfer A to B", OCCURRED_AT, List.of(
+                        Entry.debit(ACCOUNT_A, brl("100.00")),
+                        Entry.credit(ACCOUNT_B, brl("100.00"))));
+    }
 }

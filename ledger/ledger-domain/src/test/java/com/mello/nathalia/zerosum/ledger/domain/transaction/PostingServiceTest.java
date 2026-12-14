@@ -210,6 +210,55 @@ class PostingServiceTest {
         assertThat(balanceOf(CASH)).isEqualTo(brl("0.00"));
     }
 
+    @Test
+    void postingAReversalRestoresTheBalances() {
+        var deposit = deposit(CUSTOMER, "100.00");
+        service.post(deposit);
+
+        service.post(deposit.reverse(TransactionId.generate(), OCCURRED_AT));
+
+        assertThat(balanceOf(CASH)).isEqualTo(brl("0.00"));
+        assertThat(balanceOf(CUSTOMER)).isEqualTo(brl("0.00"));
+        assertThat(transactions.findById(deposit.getId())).isPresent();
+    }
+
+    @Test
+    void reversingATransactionThatWasNeverPostedIsRejected() {
+        var deposit = deposit(CUSTOMER, "100.00");
+
+        assertThatThrownBy(() -> service.post(deposit.reverse(TransactionId.generate(), OCCURRED_AT)))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Original transaction not found");
+    }
+
+    @Test
+    void reversingTheSameTransactionTwiceIsRejected() {
+        var deposit = deposit(CUSTOMER, "100.00");
+        service.post(deposit);
+        service.post(deposit.reverse(TransactionId.generate(), OCCURRED_AT));
+
+        assertThatThrownBy(() -> service.post(deposit.reverse(TransactionId.generate(), OCCURRED_AT)))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("already reversed");
+
+        assertThat(balanceOf(CUSTOMER)).isEqualTo(brl("0.00"));
+    }
+
+    @Test
+    void reversalThatWouldExceedTheLimitIsRejectedAndTheOriginalStays() {
+        var deposit = deposit(CUSTOMER, "100.00");
+        service.post(deposit);
+        service.post(transfer(CUSTOMER, OTHER_CUSTOMER, "100.00"));   // the money is gone
+
+        assertThatThrownBy(() -> service.post(deposit.reverse(TransactionId.generate(), OCCURRED_AT)))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Limit exceeded");
+
+        assertThat(balanceOf(CUSTOMER)).isEqualTo(brl("0.00"));
+        assertThat(balanceOf(CASH)).isEqualTo(brl("100.00"));
+        assertThat(transactions.hasReversalOf(deposit.getId())).isFalse();
+    }
+
     private Money balanceOf(AccountId id) {
         var account = accounts.findById(id).orElseThrow();
         return BalanceCalculator.balanceOf(account, transactions.entriesOf(id));

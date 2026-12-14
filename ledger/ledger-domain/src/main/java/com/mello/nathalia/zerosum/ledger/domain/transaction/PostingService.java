@@ -18,6 +18,14 @@ public final class PostingService {
 
     public void post(Transaction transaction) {
         Objects.requireNonNull(transaction, "Transaction is required");
+        transaction.getReversalOf().ifPresent(originalId -> {
+            if (transactions.findById(originalId).isEmpty()) {
+                throw new IllegalArgumentException("Original transaction not found: " + originalId.value());
+            }
+            if (transactions.hasReversalOf(originalId)) {
+                throw new IllegalStateException("Transaction already reversed: " + originalId.value());
+            }
+        });
         for (Entry entry : transaction.getEntries()) {
             var account = accounts.findById(entry.accountId())
                     .orElseThrow(() -> new IllegalArgumentException(
